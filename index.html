@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 | إلى MARO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #4a0e1b;
+      --bg-bottom: #190409;
+      --gold: #e7c97a;
+      --gold-dark: #b9933f;
+      --card-bg: #2e0912;
+      --card-border: rgba(231, 201, 122, 0.28);
+      --cream: #f8f1e7;
+      --envelope-main: #6b1528;
+      --envelope-flap: #801b32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-top) 0%, #2a0710 45%, var(--bg-bottom) 100%);
+      color: var(--cream);
+      font-family: 'Tajawal', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+    }
+
+    #bg-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bg-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 5; }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شاشة العد التنازلي */
+    .year {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 4px 24px rgba(231, 201, 122, 0.25);
+    }
+
+    .subtitle-en {
+      margin-top: 10px;
+      font-size: 13px;
+      letter-spacing: 5px;
+      color: rgba(248, 241, 231, 0.72);
+    }
+
+    .subtitle-ar {
+      margin-top: 18px;
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .countdown {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      direction: ltr;
+    }
+
+    .time-box {
+      background: rgba(46, 9, 18, 0.88);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: var(--cream);
+      display: block;
+    }
+
+    .time-label {
+      font-size: 12px;
+      color: rgba(248, 241, 231, 0.68);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .hint-date {
+      margin-top: 32px;
+      font-size: 15px;
+      color: rgba(248, 241, 231, 0.82);
+    }
+
+    /* شاشة الاحتفال */
+    .happy-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 46px;
+      color: var(--cream);
+      text-shadow: 0 6px 28px rgba(231, 201, 122, 0.3);
+      line-height: 1.2;
+    }
+    .happy-name {
+      margin-top: 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    /* شاشة الظرف */
+    .to-label {
+      font-family: 'Amiri', serif;
+      font-size: 36px;
+      margin-bottom: 26px;
+      color: var(--cream);
+    }
+
+    .envelope-wrap {
+      cursor: pointer;
+      position: relative;
+      width: 300px;
+      height: 195px;
+      perspective: 900px;
+      transition: transform 0.3s ease;
+    }
+    .envelope-wrap:hover {
+      transform: scale(1.03);
+    }
+
+    .envelope-body {
+      width: 100%;
+      height: 100%;
+      background: var(--envelope-main);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(231, 201, 122, 0.25);
+      overflow: hidden;
+    }
+
+    .envelope-body::before,
+    .envelope-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    .envelope-body::before {
+      left: 0;
+      border-width: 98px 0 98px 150px;
+      border-color: transparent transparent transparent rgba(0, 0, 0, 0.14);
+    }
+    .envelope-body::after {
+      right: 0;
+      border-width: 98px 150px 98px 0;
+      border-color: transparent rgba(0, 0, 0, 0.18) transparent transparent;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 108px solid var(--envelope-flap);
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 3;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.28));
+    }
+
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7e4a6, var(--gold) 55%, var(--gold-dark) 100%);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #4a0e1b;
+      z-index: 4;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrap.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.7);
+    }
+
+    .tap-hint {
+      margin-top: 22px;
+      font-size: 16px;
+      color: rgba(248, 241, 231, 0.78);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* شاشة الجواب */
+    .letter-label {
+      font-family: 'Amiri', serif;
+      font-size: 26px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .letter-card {
+      background: var(--cream);
+      color: #350d16;
+      width: 100%;
+      border-radius: 10px;
+      padding: 30px 24px 26px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      border: 2px solid rgba(185, 147, 63, 0.3);
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 14px;
+      left: -34px;
+      width: 130px;
+      height: 18px;
+      background: #7b182e;
+      transform: rotate(-42deg);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    }
+
+    .letter-to {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #6b1528;
+      margin-bottom: 16px;
+      direction: ltr;
+    }
+
+    .letter-body {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      line-height: 1.9;
+      color: #350d16;
+      white-space: pre-line;
+    }
+
+    .letter-from {
+      margin-top: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: #6b1528;
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1) شاشة العد التنازلي -->
+  <section id="countdown-screen" class="screen active">
+    <div class="year">2027</div>
+    <div class="subtitle-en">NEW YEAR</div>
+    <div class="subtitle-ar">العد التنازلي</div>
+
+    <div class="countdown">
+      <div class="time-box">
+        <span id="days" class="time-val">00</span>
+        <span class="time-label">يوم</span>
+      </div>
+      <div class="time-box">
+        <span id="hours" class="time-val">00</span>
+        <span class="time-label">ساعة</span>
+      </div>
+      <div class="time-box">
+        <span id="minutes" class="time-val">00</span>
+        <span class="time-label">دقيقة</span>
+      </div>
+      <div class="time-box">
+        <span id="seconds" class="time-val">00</span>
+        <span class="time-label">ثانية</span>
+      </div>
+    </div>
+
+    <p class="hint-date">الهدية هتتفتح ليلة 31 ديسمبر الساعة 12</p>
+  </section>
+
+  <!-- 2) شاشة Happy New Year -->
+  <section id="celebrate-screen" class="screen">
+    <div class="happy-title">Happy New Year</div>
+    <div class="happy-name">MARO</div>
+  </section>
+
+  <!-- 3) شاشة الظرف -->
+  <section id="envelope-screen" class="screen">
+    <div class="to-label">إلى MARO</div>
+    <div id="envelope" class="envelope-wrap" role="button" aria-label="افتح الظرف">
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">✳</div>
+      <div class="envelope-body"></div>
+    </div>
+    <div class="tap-hint">دوس على الظرف</div>
+  </section>
+
+  <!-- 4) شاشة الجواب -->
+  <section id="letter-screen" class="screen">
+    <div class="letter-label">جواب</div>
+    <div class="letter-card">
+      <div class="ribbon"></div>
+      <div class="letter-to">MARO,</div>
+      <p class="letter-body">سنة عدت ب حاجات كتير ومشاكل و حاجات حلوة وفيها حاجات كتير مش هتتنسي حابب اقولك انك هتفضلي اقرب حد لقلبي واكتر حد غالي عندي ايا كان الي بيحصل واي مشاكل واي زعل بنا بتمنالك سنة كلها فرحة ونجاح وربنا يكون معاكي فكل خطوة علطول ماي ڤاڤ جيرل وبتمني اننا نفضل مع بعض علطول كدا وميبقاش بنا زعل ابدا ❤️</p>
+      <div class="letter-from">From fady</div>
+    </div>
+  </section>
+
+  <script>
+    // منتصف ليل 1 يناير 2027 بتوقيت القاهرة (UTC+2)
+    const targetDate = new Date("2027-01-01T00:00:00+02:00").getTime();
+
+    const screens = {
+      countdown: document.getElementById('countdown-screen'),
+      celebrate: document.getElementById('celebrate-screen'),
+      envelope: document.getElementById('envelope-screen'),
+      letter: document.getElementById('letter-screen'),
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    let openedSequence = false;
+    function startCelebration() {
+      if (openedSequence) return;
+      openedSequence = true;
+      showScreen('celebrate');
+      launchConfetti();
+      setTimeout(() => {
+        showScreen('envelope');
+      }, 3200);
+    }
+
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        clearInterval(timer);
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        startCelebration();
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = pad(d);
+      document.getElementById('hours').textContent = pad(h);
+      document.getElementById('minutes').textContent = pad(m);
+      document.getElementById('seconds').textContent = pad(s);
+    }, 1000);
+
+    // فتح الظرف
+    const envelope = document.getElementById('envelope');
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('open');
+      setTimeout(() => showScreen('letter'), 850);
+    });
+
+    // خلفية النقاط المضيئة
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        vy: Math.random() * 0.25 + 0.08,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function drawStars() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      stars.forEach(s => {
+        s.y -= s.vy;
+        if (s.y < 0) { s.y = bgCanvas.height; s.x = Math.random() * bgCanvas.width; }
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(248, 241, 231, ${s.a})`;
+        bgCtx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    // تأثير الكونفيتي عند الاحتفال
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function launchConfetti() {
+      const colors = ['#e7c97a', '#f8f1e7', '#d87a8b', '#b9933f', '#ffffff'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.7) * 11,
+          size: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.alpha -= 0.008;
+        cCtx.globalAlpha = p.alpha;
+        cCtx.fillStyle = p.color;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        cCtx.fill();
+      });
+      cCtx.globalAlpha = 1;
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    drawStars();
+  </script>
+</body>
+</html>
